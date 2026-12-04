@@ -21,8 +21,12 @@ void AHelloActor::BeginPlay()
 // Called every frame
 void AHelloActor::Tick(float DeltaTime)
 {
-	UE_LOG(LogTemp, Warning, TEXT("HelloActor: EndPlay"));
 	Super::Tick(DeltaTime);
 
 }
 
+void AHelloActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	UE_LOG(LogTemp, Warning, TEXT("HelloActor: EndPlay"));
+	Super::EndPlay(EndPlayReason);
+}
