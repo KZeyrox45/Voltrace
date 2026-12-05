@@ -5,13 +5,16 @@
 
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "DrawDebugHelpers.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
 #include "InputMappingContext.h"
+#include "InteractableComponent.h"
 
 // Sets default values
 AVoltraceCharacter::AVoltraceCharacter()
@@ -65,6 +68,10 @@ void AVoltraceCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 		EnhancedInput->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
 		EnhancedInput->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
 	}
+	if (InteractAction)
+	{
+		EnhancedInput->BindAction(InteractAction, ETriggerEvent::Started, this, &AVoltraceCharacter::Interact);
+	}
 }
 
 void AVoltraceCharacter::Move(const FInputActionValue& Value)
@@ -79,4 +86,37 @@ void AVoltraceCharacter::Look(const FInputActionValue& Value)
 	const FVector2D Input = Value.Get<FVector2D>();
 	AddControllerYawInput(Input.X);
 	AddControllerPitchInput(Input.Y);
+}
+
+void AVoltraceCharacter::Interact()
+{
+	const FVector Start = FirstPersonCamera->GetComponentLocation();
+	const FVector End = Start + FirstPersonCamera->GetForwardVector() * InteractionDistance;
+
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(this);
+
+	FHitResult Hit;
+	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params);
+
+#if ENABLE_DRAW_DEBUG
+	DrawDebugLine(GetWorld(), Start, bHit ? Hit.ImpactPoint : End,
+		bHit ? FColor::Green : FColor::Red, false, 2.f, 0, 1.f);
+#endif
+
+	if (!bHit)
+	{
+		return;
+	}
+
+	AActor* HitActor = Hit.GetActor();
+	if (!HitActor)
+	{
+		return;
+	}
+
+	if (UInteractableComponent* Interactable = HitActor->FindComponentByClass<UInteractableComponent>())
+	{
+		Interactable->Interact(this);
+	}
 }
