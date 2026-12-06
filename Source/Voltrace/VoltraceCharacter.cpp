@@ -15,6 +15,7 @@
 #include "InputActionValue.h"
 #include "InputMappingContext.h"
 #include "InteractableComponent.h"
+#include "PulseGunComponent.h"
 
 // Sets default values
 AVoltraceCharacter::AVoltraceCharacter()
@@ -26,6 +27,8 @@ AVoltraceCharacter::AVoltraceCharacter()
 	FirstPersonCamera->SetupAttachment(GetCapsuleComponent());
 	FirstPersonCamera->SetRelativeLocation(FVector(0.f, 0.f, 64.f));
 	FirstPersonCamera->bUsePawnControlRotation = true;
+
+	PulseGun = CreateDefaultSubobject<UPulseGunComponent>(TEXT("PulseGun"));
 }
 
 // Called when the game starts or when spawned
@@ -71,6 +74,10 @@ void AVoltraceCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 	if (InteractAction)
 	{
 		EnhancedInput->BindAction(InteractAction, ETriggerEvent::Started, this, &AVoltraceCharacter::Interact);
+	}
+	if (FireAction && PulseGun)
+	{
+		EnhancedInput->BindAction(FireAction, ETriggerEvent::Started, PulseGun.Get(), &UPulseGunComponent::Fire);
 	}
 }
 
