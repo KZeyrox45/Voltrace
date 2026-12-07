@@ -1,8 +1,6 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "VoltraceCharacter.h"
 
+#include "Blueprint/UserWidget.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "DrawDebugHelpers.h"
@@ -16,6 +14,8 @@
 #include "InputMappingContext.h"
 #include "InteractableComponent.h"
 #include "PulseGunComponent.h"
+#include "TimerManager.h"
+#include "VoltraceHUDWidget.h"
 
 // Sets default values
 AVoltraceCharacter::AVoltraceCharacter()
@@ -36,15 +36,41 @@ void AVoltraceCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	const APlayerController* PlayerController = Cast<APlayerController>(GetController());
-	if (PlayerController && DefaultMappingContext)
+	APlayerController* PlayerController = Cast<APlayerController>(GetController());
+	if (PlayerController)
 	{
-		if (UEnhancedInputLocalPlayerSubsystem* Subsystem =
-			ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
+		if (DefaultMappingContext)
 		{
-			Subsystem->AddMappingContext(DefaultMappingContext, 0);
+			if (UEnhancedInputLocalPlayerSubsystem* Subsystem =
+				ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
+			{
+				Subsystem->AddMappingContext(DefaultMappingContext, 0);
+			}
+		}
+
+		if (HUDWidgetClass)
+		{
+			HUDWidget = CreateWidget<UVoltraceHUDWidget>(PlayerController, HUDWidgetClass);
+			if (HUDWidget)
+			{
+				HUDWidget->AddToViewport();
+			}
 		}
 	}
+
+	GetWorldTimerManager().SetTimer(FocusTimerHandlle, this, &AVoltraceCharacter::UpdateFocus, FocusCheckInterval, true);
+}
+
+void AVoltraceCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	GetWorldTimerManager().ClearTimer(FocusTimerHandlle);
+
+	if (HUDWidget)
+	{
+		HUDWidget->RemoveFromParent();
+	}
+
+	Super::EndPlay(EndPlayReason);
 }
 
 // Called to bind functionality to input
@@ -97,6 +123,14 @@ void AVoltraceCharacter::Look(const FInputActionValue& Value)
 
 void AVoltraceCharacter::Interact()
 {
+	if (UInteractableComponent* Interactable = FindInteractable(true))
+	{
+		Interactable->Interact(this);
+	}
+}
+
+UInteractableComponent* AVoltraceCharacter::FindInteractable(bool bDrawDebug) const
+{
 	const FVector Start = FirstPersonCamera->GetComponentLocation();
 	const FVector End = Start + FirstPersonCamera->GetForwardVector() * InteractionDistance;
 
@@ -107,23 +141,44 @@ void AVoltraceCharacter::Interact()
 	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params);
 
 #if ENABLE_DRAW_DEBUG
-	DrawDebugLine(GetWorld(), Start, bHit ? Hit.ImpactPoint : End,
-		bHit ? FColor::Green : FColor::Red, false, 2.f, 0, 1.f);
+	if (bDrawDebug)
+	{
+		DrawDebugLine(GetWorld(), Start, bHit ? Hit.ImpactPoint : End,
+			bHit ? FColor::Green : FColor::Red, false, 2.f, 0, 1.f);
+	}
 #endif
 
-	if (!bHit)
-	{
-		return;
-	}
-
-	AActor* HitActor = Hit.GetActor();
+	AActor* HitActor = bHit ? Hit.GetActor() : nullptr;
 	if (!HitActor)
 	{
+		return nullptr;
+	}
+
+	UInteractableComponent* Interactable = HitActor->FindComponentByClass<UInteractableComponent>();
+	return (Interactable && Interactable->CanInteract()) ? Interactable : nullptr;
+}
+
+void AVoltraceCharacter::UpdateFocus()
+{
+	UInteractableComponent* Found = FindInteractable(false);
+	if (Found == FocusedInteractable.Get())
+	{
 		return;
 	}
 
-	if (UInteractableComponent* Interactable = HitActor->FindComponentByClass<UInteractableComponent>())
+	FocusedInteractable = Found;
+
+	if (!HUDWidget)
 	{
-		Interactable->Interact(this);
+		return;
+	}
+
+	if (Found)
+	{
+		HUDWidget->ShowPrompt(FText::Format(INVTEXT("[E] {0}"), Found->GetPromptText()));
+	}
+	else
+	{
+		HUDWidget->HidePrompt();
 	}
 }
