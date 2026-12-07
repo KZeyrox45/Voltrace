@@ -1,32 +1,34 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "InteractableComponent.generated.h"
 
-
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnInteractSignature, AActor*, Interactor);
 
-
-UCLASS( ClassGroup=(Voltrace), meta=(BlueprintSpawnableComponent) )
+UCLASS(ClassGroup = (Voltrace), meta = (BlueprintSpawnableComponent))
 class VOLTRACE_API UInteractableComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
-public:	
-	// Sets default values for this component's properties
+public:
 	UInteractableComponent();
 
-	// Called by the player when the interaction button is pressed
+	/** Gọi bởi người chơi khi nhấn nút tương tác. */
 	void Interact(AActor* Interactor);
 
-	// Blueprint or other C++ register to listen to this event
+	bool CanInteract() const { return bInteractionEnabled; }
+	void SetInteractionEnabled(bool bEnabled) { bInteractionEnabled = bEnabled; }
+	const FText& GetPromptText() const { return PromptText; }
+
+	/** Blueprint hoặc C++ khác đăng ký lắng nghe sự kiện này. */
 	UPROPERTY(BlueprintAssignable, Category = "Interaction")
 	FOnInteractSignature OnInteract;
 
-	// Suggested text
+	/** Dòng chữ gợi ý hiện lên khi nhìn vào vật. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction")
 	FText PromptText;
+
+private:
+	bool bInteractionEnabled = true;
 };

@@ -1,6 +1,3 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "VoltraceSwitch.h"
 
 #include "Components/StaticMeshComponent.h"
@@ -16,16 +13,17 @@ namespace
 	const FName StateColorParameter(TEXT("StateColor"));
 }
 
-// Sets default values
+
 AVoltraceSwitch::AVoltraceSwitch()
 {
- 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+ 	// Set this actor to call Tick() every frame. You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = false;
 
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	SetRootComponent(Mesh);
 
 	Interactable = CreateDefaultSubobject<UInteractableComponent>(TEXT("Interactable"));
+	Interactable->PromptText = FText::FromString(TEXT("Activate switch"));
 	PulseReceiver = CreateDefaultSubobject<UPulseReceiverComponent>(TEXT("PulseReceiver"));
 }
 
@@ -43,6 +41,7 @@ void AVoltraceSwitch::BeginPlay()
 	}
 	else
 	{
+		Interactable->SetInteractionEnabled(false); // Pulse switch is not activated by pressing E
 		PulseReceiver->OnPulseReceived.AddDynamic(this, &AVoltraceSwitch::HandlePulse);
 	}
 
