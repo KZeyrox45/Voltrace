@@ -9,7 +9,6 @@ class UInputAction;
 class UInputMappingContext;
 class UInteractableComponent;
 class UPulseGunComponent;
-class UVoltraceHUDWidget;
 struct FInputActionValue;
 
 UCLASS()
@@ -69,14 +68,7 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Interaction", meta = (ClampMin = "0.02"))
 	float FocusCheckInterval = 0.1f;
 
-	// The HUD widget will be created when gameplay begins
-	UPROPERTY(EditDefaultsOnly, Category = "UI")
-	TSubclassOf<UVoltraceHUDWidget> HUDWidgetClass;
-
 private:
-	UPROPERTY(Transient)
-	TObjectPtr<UVoltraceHUDWidget> HUDWidget;
-
 	TWeakObjectPtr<UInteractableComponent> FocusedInteractable;
-	FTimerHandle FocusTimerHandlle;
+	FTimerHandle FocusTimerHandle;
 };
