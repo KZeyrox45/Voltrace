@@ -1,0 +1,44 @@
+#include "VoltracePauseMenuWidget.h"
+
+#include "Components/Button.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "VoltracePlayerController.h"
+
+void UVoltracePauseMenuWidget::NativeConstruct()
+{
+	Super::NativeConstruct();
+
+	// AddUnique: NativeConstruct can rerun each time a widget is added to the screen
+	if (ResumeButton)
+	{
+		ResumeButton->OnClicked.AddUniqueDynamic(this, &UVoltracePauseMenuWidget::OnResumeClicked);
+	}
+	if (RestartButton)
+	{
+		RestartButton->OnClicked.AddUniqueDynamic(this, &UVoltracePauseMenuWidget::OnRestartClicked);
+	}
+	if (QuitButton)
+	{
+		QuitButton->OnClicked.AddUniqueDynamic(this, &UVoltracePauseMenuWidget::OnQuitClicked);
+	}
+}
+
+void UVoltracePauseMenuWidget::OnResumeClicked()
+{
+	if (AVoltracePlayerController* PlayerController = Cast<AVoltracePlayerController>(GetOwningPlayer()))
+	{
+		PlayerController->SetPauseMenuOpen(false);
+	}
+}
+
+void UVoltracePauseMenuWidget::OnRestartClicked()
+{
+	UGameplayStatics::SetGamePaused(this, false);
+	UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this, true)));
+}
+
+void UVoltracePauseMenuWidget::OnQuitClicked()
+{
+	UKismetSystemLibrary::QuitGame(this, GetOwningPlayer(), EQuitPreference::Quit, false);
+}
