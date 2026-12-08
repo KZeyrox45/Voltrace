@@ -16,7 +16,9 @@ void AVoltracePlayerController::BeginPlay()
 
 	if (!IsLocalController())
 	{
-		return;
+		// Reset input mode: This state is located in the viewport and may be leftover from a previous level
+		SetInputMode(FInputModeGameOnly());
+		bShowMouseCursor = false;
 	}
 
 	if (UIMappingContext)
