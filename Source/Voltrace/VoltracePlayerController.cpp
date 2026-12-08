@@ -1,0 +1,95 @@
+#include "VoltracePlayerController.h"
+
+#include "Blueprint/UserWidget.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "Engine/LocalPlayer.h"
+#include "InputAction.h"
+#include "InputMappingContext.h"
+#include "Kismet/GameplayStatics.h"
+#include "VoltraceHUDWidget.h"
+#include "VoltracePauseMenuWidget.h"
+
+void AVoltracePlayerController::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (!IsLocalController())
+	{
+		return;
+	}
+
+	if (UIMappingContext)
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem =
+			ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+		{
+			Subsystem->AddMappingContext(UIMappingContext, 10);
+		}
+	}
+
+	if (HUDWidgetClass)
+	{
+		HUDWidget = CreateWidget<UVoltraceHUDWidget>(this, HUDWidgetClass);
+		if (HUDWidget)
+		{
+			HUDWidget->AddToViewport();
+		}
+	}
+}
+
+void AVoltracePlayerController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+
+	if (UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(InputComponent))
+	{
+		if (PauseAction)
+		{
+			EnhancedInput->BindAction(PauseAction, ETriggerEvent::Started, this, &AVoltracePlayerController::OnPausePressed);
+		}
+	}
+}
+
+void AVoltracePlayerController::OnPausePressed()
+{
+	SetPauseMenuOpen(!bIsMenuOpen);
+}
+
+void AVoltracePlayerController::SetPauseMenuOpen(bool bOpen)
+{
+	if (bIsMenuOpen == bOpen)
+	{
+		return;
+	}
+	bIsMenuOpen = bOpen;
+
+	UGameplayStatics::SetGamePaused(this, bIsMenuOpen);
+
+	if (bIsMenuOpen)
+	{
+		if (PauseMenuWidgetClass && !PauseMenuWidget)
+		{
+			PauseMenuWidget = CreateWidget<UVoltracePauseMenuWidget>(this, PauseMenuWidgetClass);
+		}
+		if (PauseMenuWidget)
+		{
+			PauseMenuWidget->AddToViewport(10);
+		}
+
+		FInputModeGameAndUI InputMode;
+		InputMode.SetHideCursorDuringCapture(false);
+		SetInputMode(InputMode);
+		bShowMouseCursor = true;
+	}
+	else
+	{
+		if (PauseMenuWidget)
+		{
+			PauseMenuWidget->RemoveFromParent();
+		}
+
+		SetInputMode(FInputModeGameOnly());
+		bShowMouseCursor = false;
+	}
+}

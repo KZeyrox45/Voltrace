@@ -1,6 +1,5 @@
 #include "VoltraceCharacter.h"
 
-#include "Blueprint/UserWidget.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "DrawDebugHelpers.h"
@@ -16,6 +15,7 @@
 #include "PulseGunComponent.h"
 #include "TimerManager.h"
 #include "VoltraceHUDWidget.h"
+#include "VoltracePlayerController.h"
 
 // Sets default values
 AVoltraceCharacter::AVoltraceCharacter()
@@ -36,40 +36,22 @@ void AVoltraceCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	APlayerController* PlayerController = Cast<APlayerController>(GetController());
-	if (PlayerController)
+	const APlayerController* PlayerController = Cast<APlayerController>(GetController());
+	if (PlayerController && DefaultMappingContext)
 	{
-		if (DefaultMappingContext)
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem =
+			ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
 		{
-			if (UEnhancedInputLocalPlayerSubsystem* Subsystem =
-				ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
-			{
-				Subsystem->AddMappingContext(DefaultMappingContext, 0);
-			}
-		}
-
-		if (HUDWidgetClass)
-		{
-			HUDWidget = CreateWidget<UVoltraceHUDWidget>(PlayerController, HUDWidgetClass);
-			if (HUDWidget)
-			{
-				HUDWidget->AddToViewport();
-			}
+			Subsystem->AddMappingContext(DefaultMappingContext, 0);
 		}
 	}
 
-	GetWorldTimerManager().SetTimer(FocusTimerHandlle, this, &AVoltraceCharacter::UpdateFocus, FocusCheckInterval, true);
+	GetWorldTimerManager().SetTimer(FocusTimerHandle, this, &AVoltraceCharacter::UpdateFocus, FocusCheckInterval, true);
 }
 
 void AVoltraceCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	GetWorldTimerManager().ClearTimer(FocusTimerHandlle);
-
-	if (HUDWidget)
-	{
-		HUDWidget->RemoveFromParent();
-	}
-
+	GetWorldTimerManager().ClearTimer(FocusTimerHandle);
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -168,17 +150,19 @@ void AVoltraceCharacter::UpdateFocus()
 
 	FocusedInteractable = Found;
 
-	if (!HUDWidget)
+	const AVoltracePlayerController* PlayerController = Cast<AVoltracePlayerController>(GetController());
+	UVoltraceHUDWidget* HUD = PlayerController ? PlayerController->GetHUDWidget() : nullptr;
+	if (!HUD)
 	{
 		return;
 	}
 
 	if (Found)
 	{
-		HUDWidget->ShowPrompt(FText::Format(INVTEXT("[E] {0}"), Found->GetPromptText()));
+		HUD->ShowPrompt(FText::Format(INVTEXT("[E] {0}"), Found->GetPromptText()));
 	}
 	else
 	{
-		HUDWidget->HidePrompt();
+		HUD->HidePrompt();
 	}
 }
