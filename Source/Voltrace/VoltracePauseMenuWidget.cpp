@@ -34,8 +34,15 @@ void UVoltracePauseMenuWidget::OnResumeClicked()
 
 void UVoltracePauseMenuWidget::OnRestartClicked()
 {
-	UGameplayStatics::SetGamePaused(this, false);
-	UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this, true)));
+	AVoltracePlayerController* PlayerController = Cast<AVoltracePlayerController>(GetOwningPlayer());
+	if (!PlayerController)
+	{
+		return;
+	}
+
+	// Close the menu first: unpause and return input mode to GameOnly
+	PlayerController->SetPauseMenuOpen(false);
+	UGameplayStatics::OpenLevel(PlayerController, FName(*UGameplayStatics::GetCurrentLevelName(PlayerController, true)));
 }
 
 void UVoltracePauseMenuWidget::OnQuitClicked()
