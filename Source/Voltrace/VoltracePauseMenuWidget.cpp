@@ -18,6 +18,10 @@ void UVoltracePauseMenuWidget::NativeConstruct()
 	{
 		RestartButton->OnClicked.AddUniqueDynamic(this, &UVoltracePauseMenuWidget::OnRestartClicked);
 	}
+	if (MainMenuButton)
+	{
+		MainMenuButton->OnClicked.AddUniqueDynamic(this, &UVoltracePauseMenuWidget::OnMainMenuClicked);
+	}
 	if (QuitButton)
 	{
 		QuitButton->OnClicked.AddUniqueDynamic(this, &UVoltracePauseMenuWidget::OnQuitClicked);
@@ -43,6 +47,18 @@ void UVoltracePauseMenuWidget::OnRestartClicked()
 	// Close the menu first: unpause and return input mode to GameOnly
 	PlayerController->SetPauseMenuOpen(false);
 	UGameplayStatics::OpenLevel(PlayerController, FName(*UGameplayStatics::GetCurrentLevelName(PlayerController, true)));
+}
+
+void UVoltracePauseMenuWidget::OnMainMenuClicked()
+{
+	AVoltracePlayerController* PlayerController = Cast<AVoltracePlayerController>(GetOwningPlayer());
+	if (!PlayerController || MainMenuLevel.IsNull())
+	{
+		return;
+	}
+
+	PlayerController->SetPauseMenuOpen(false);
+	UGameplayStatics::OpenLevelBySoftObjectPtr(PlayerController, MainMenuLevel);
 }
 
 void UVoltracePauseMenuWidget::OnQuitClicked()

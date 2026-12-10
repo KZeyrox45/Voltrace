@@ -5,6 +5,7 @@
 #include "VoltracePauseMenuWidget.generated.h"
 
 class UButton;
+class UWorld;
 
 UCLASS()
 class VOLTRACE_API UVoltracePauseMenuWidget : public UUserWidget
@@ -21,6 +22,9 @@ protected:
 	void OnRestartClicked();
 
 	UFUNCTION()
+	void OnMainMenuClicked();
+
+	UFUNCTION()
 	void OnQuitClicked();
 
 	// Widget Blueprint must have three buttons with the correct names as shown below (tick "Is Variable")
@@ -31,5 +35,12 @@ protected:
 	TObjectPtr<UButton> RestartButton;
 
 	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> MainMenuButton;
+
+	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> QuitButton;
+
+	// Main menu screen (soft reference)
+	UPROPERTY(EditDefaultsOnly, Category = "Game")
+	TSoftObjectPtr<UWorld> MainMenuLevel;
 };

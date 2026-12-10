@@ -7,6 +7,7 @@
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
 #include "VoltraceHUDWidget.h"
 #include "VoltracePauseMenuWidget.h"
 
@@ -16,10 +17,13 @@ void AVoltracePlayerController::BeginPlay()
 
 	if (!IsLocalController())
 	{
-		// Reset input mode: This state is located in the viewport and may be leftover from a previous level
-		SetInputMode(FInputModeGameOnly());
-		bShowMouseCursor = false;
+		return;
 	}
+
+	// Set the input mode immediately upon entering the screen, and reset it after one tick, 
+	// as the viewport may still be processing the screen transition.
+	ApplyGameInputMode();
+	GetWorldTimerManager().SetTimerForNextTick(this, &AVoltracePlayerController::ApplyGameInputMode);
 
 	if (UIMappingContext)
 	{
@@ -94,4 +98,18 @@ void AVoltracePlayerController::SetPauseMenuOpen(bool bOpen)
 		SetInputMode(FInputModeGameOnly());
 		bShowMouseCursor = false;
 	}
+}
+
+void AVoltracePlayerController::ApplyGameInputMode()
+{
+	if (bIsMenuOpen)
+	{
+		return;
+	}
+
+	SetInputMode(FInputModeGameOnly());
+	bShowMouseCursor = false;
+
+	UE_LOG(LogTemp, Warning, TEXT("[Input] GameOnly applied. Controller=%s Pawn=%s Paused=%d"),
+		*GetNameSafe(this), *GetNameSafe(GetPawn()), UGameplayStatics::IsGamePaused(this) ? 1 : 0);
 }
