@@ -27,6 +27,7 @@ protected:
 	virtual void SetupInputComponent() override;
 
 	void OnPausePressed();
+	void ApplyGameInputMode();
 
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UVoltraceHUDWidget> HUDWidgetClass;

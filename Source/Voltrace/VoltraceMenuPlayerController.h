@@ -13,6 +13,8 @@ class VOLTRACE_API AVoltraceMenuPlayerController : public APlayerController
 	
 protected:
 	virtual void BeginPlay() override;
+	
+	void ApplyMenuInputMode();
 
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UVoltraceMainMenuWidget> MainMenuWidgetClass;
