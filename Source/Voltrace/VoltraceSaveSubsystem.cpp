@@ -37,7 +37,8 @@ bool UVoltraceSaveSubsystem::SaveCheckpoint(APlayerController* PlayerController)
 
 	for (TActorIterator<AVoltraceSwitch> It(World); It; ++It)
 	{
-		if (It->IsActive())
+		// Only permanent switch settings are saved; timer-based switch states are temporary
+		if (It->IsActive() && It->IsLatching())
 		{
 			SaveData->ActiveSwitches.Add(It->GetFName());
 		}
@@ -56,14 +57,6 @@ bool UVoltraceSaveSubsystem::SaveCheckpoint(APlayerController* PlayerController)
 	UE_LOG(LogTemp, Display, TEXT("[Save] Saved=%d Level=%s Switches=%d Doors=%d Location=%s"),
 		bSaved ? 1 : 0, *SaveData->LevelName, SaveData->ActiveSwitches.Num(), SaveData->OpenDoors.Num(),
 		*SaveData->PlayerTransform.GetLocation().ToString());
-	for (const FName& Name : SaveData->ActiveSwitches)
-	{
-		UE_LOG(LogTemp, Display, TEXT("[Save]   active switch: %s"), *Name.ToString());
-	}
-	for (const FName& Name : SaveData->OpenDoors)
-	{
-		UE_LOG(LogTemp, Display, TEXT("[Save]   open door: %s"), *Name.ToString());
-	}
 
 	return bSaved;
 }
@@ -85,4 +78,51 @@ UVoltraceSaveGame* UVoltraceSaveSubsystem::LoadSave() const
 void UVoltraceSaveSubsystem::DeleteSave()
 {
 	UGameplayStatics::DeleteGameInSlot(SaveSlotName, SaveUserIndex);
+}
+
+void UVoltraceSaveSubsystem::ApplyPendingLoad(APlayerController* PlayerController)
+{
+	if (!bPendingLoad)
+	{
+		return;
+	}
+	bPendingLoad = false;
+
+	UWorld* World = GetWorld();
+	APawn* Pawn = PlayerController ? PlayerController->GetPawn() : nullptr;
+	const UVoltraceSaveGame* SaveData = LoadSave();
+	if (!World || !Pawn || !SaveData)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[Save] Cannot apply save: World=%d Pawn=%d Data=%d"),
+			World ? 1 : 0, Pawn ? 1 : 0, SaveData ? 1 : 0);
+		return;
+	}
+
+	Pawn->SetActorLocationAndRotation(SaveData->PlayerTransform.GetLocation(), SaveData->PlayerTransform.GetRotation(),
+		false, nullptr, ETeleportType::TeleportPhysics);
+	PlayerController->SetControlRotation(SaveData->ControlRotation);
+
+	int32 SwitchesRestored = 0;
+	for (TActorIterator<AVoltraceSwitch> It(World); It; ++It)
+	{
+		if (SaveData->ActiveSwitches.Contains(It->GetFName()))
+		{
+			It->RestoreActive();
+			++SwitchesRestored;
+		}
+	}
+
+	int32 DoorsRestored = 0;
+	for (TActorIterator<AVoltraceDoor> It(World); It; ++It)
+	{
+		if (SaveData->OpenDoors.Contains(It->GetFName()))
+		{
+			It->SnapOpen();
+			++DoorsRestored;
+		}
+	}
+
+	UE_LOG(LogTemp, Display, TEXT("[Save] Applied: Switches=%d/%d Doors=%d/%d Location=%s"),
+		SwitchesRestored, SaveData->ActiveSwitches.Num(), DoorsRestored, SaveData->OpenDoors.Num(),
+		*SaveData->PlayerTransform.GetLocation().ToString());
 }
