@@ -12,13 +12,13 @@ class VOLTRACE_API AVoltraceDoor : public AActor
 {
 	GENERATED_BODY()
 	
-public:	
-	// Sets default values for this actor's properties
+public:
 	AVoltraceDoor();
 	virtual void Tick(float DeltaTime) override;
+	
+	bool IsOpen() const { return bOpen; }
 
 protected:
-	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
 	UFUNCTION()
