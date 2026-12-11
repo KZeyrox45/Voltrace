@@ -92,6 +92,12 @@ void AVoltraceSwitch::SetActive(bool bNewActive)
 	OnSwitchChanged.Broadcast(this, bActive);
 }
 
+void AVoltraceSwitch::RestoreActive()
+{
+	bActive = true;
+	UpdateVisual();
+}
+
 void AVoltraceSwitch::UpdateVisual()
 {
 	if (StateMaterial)
