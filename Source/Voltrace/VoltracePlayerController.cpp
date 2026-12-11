@@ -3,6 +3,7 @@
 #include "Blueprint/UserWidget.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
@@ -10,6 +11,7 @@
 #include "TimerManager.h"
 #include "VoltraceHUDWidget.h"
 #include "VoltracePauseMenuWidget.h"
+#include "VoltraceSaveSubsystem.h"
 
 void AVoltracePlayerController::BeginPlay()
 {
@@ -24,6 +26,7 @@ void AVoltracePlayerController::BeginPlay()
 	// as the viewport may still be processing the screen transition.
 	ApplyGameInputMode();
 	GetWorldTimerManager().SetTimerForNextTick(this, &AVoltracePlayerController::ApplyGameInputMode);
+	GetWorldTimerManager().SetTimerForNextTick(this, &AVoltracePlayerController::RestoreSavedGame);
 
 	if (UIMappingContext)
 	{
@@ -112,4 +115,13 @@ void AVoltracePlayerController::ApplyGameInputMode()
 
 	UE_LOG(LogTemp, Warning, TEXT("[Input] GameOnly applied. Controller=%s Pawn=%s Paused=%d"),
 		*GetNameSafe(this), *GetNameSafe(GetPawn()), UGameplayStatics::IsGamePaused(this) ? 1 : 0);
+}
+
+void AVoltracePlayerController::RestoreSavedGame()
+{
+	UGameInstance* GameInstance = GetGameInstance();
+	if (UVoltraceSaveSubsystem* SaveSubsystem = GameInstance ? GameInstance->GetSubsystem<UVoltraceSaveSubsystem>() : nullptr)
+	{
+		SaveSubsystem->ApplyPendingLoad(this);
+	}
 }
