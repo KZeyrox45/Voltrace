@@ -19,9 +19,15 @@ protected:
 	void OnPlayClicked();
 
 	UFUNCTION()
+	void OnContinueClicked();
+
+	UFUNCTION()
 	void OnQuitClicked();
 
 	// The Widget Blueprint must contain two Buttons with the exact names shown below (ensure "Is Variable" is checked)
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> ContinueButton;
+
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> PlayButton;
 
