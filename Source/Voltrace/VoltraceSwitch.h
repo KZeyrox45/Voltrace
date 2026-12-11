@@ -30,6 +30,12 @@ public:
 
 	bool IsActive() const { return bActive; }
 
+	// Latching switches (those that do not turn off automatically) are the only ones saved and restored
+	bool IsLatching() const { return ResetTimeSeconds <= 0.f; }
+
+	// Restores the 'active' state when loading from a save file (does not trigger events; doors are restored separately)
+	void RestoreActive();
+
 	// Emitted whenever the switch changes its on/off state
 	UPROPERTY(BlueprintAssignable, Category = "Switch")
 	FOnSwitchChangedSignature OnSwitchChanged;

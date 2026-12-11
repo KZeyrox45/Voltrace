@@ -87,3 +87,10 @@ void AVoltraceDoor::SetOpen(bool bNewOpen)
 	bOpen = bNewOpen;
 	SetActorTickEnabled(true);
 }
+
+void AVoltraceDoor::SnapOpen()
+{
+	bOpen = true;
+	DoorMesh->SetRelativeLocation(OpenLocation);
+	SetActorTickEnabled(false);
+}

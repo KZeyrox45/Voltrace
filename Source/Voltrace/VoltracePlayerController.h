@@ -28,6 +28,7 @@ protected:
 
 	void OnPausePressed();
 	void ApplyGameInputMode();
+	void RestoreSavedGame();
 
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UVoltraceHUDWidget> HUDWidgetClass;

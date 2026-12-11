@@ -18,6 +18,9 @@ public:
 	
 	bool IsOpen() const { return bOpen; }
 
+	// Open immediately, without playing animations. Used when loading from a saved file
+	void SnapOpen();
+
 protected:
 	virtual void BeginPlay() override;
 
