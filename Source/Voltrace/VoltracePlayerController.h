@@ -22,6 +22,10 @@ public:
 	// Open (true) or close (false) the pause menu
 	void SetPauseMenuOpen(bool bOpen);
 
+	// Debug command: deal damage to a Pawn. Type in the console: DebugDamage 30
+	UFUNCTION(Exec)
+	void DebugDamage(float Amount);
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;
@@ -29,6 +33,14 @@ protected:
 	void OnPausePressed();
 	void ApplyGameInputMode();
 	void RestoreSavedGame();
+	void BindToPawnHealth();
+	void Respawn();
+
+	UFUNCTION()
+	void HandleHealthChanged(float Health, float MaxHealth);
+
+	UFUNCTION()
+	void HandleDeath();
 
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UVoltraceHUDWidget> HUDWidgetClass;
@@ -42,12 +54,18 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> PauseAction;
 
+	// Time from death to resurrection, in seconds
+	UPROPERTY(EditDefaultsOnly, Category = "Death", meta = (ClampMin = "0.0"))
+	float RespawnDelay = 2.f;
+
 private:
 	UPROPERTY(Transient)
 	TObjectPtr<UVoltraceHUDWidget> HUDWidget;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UVoltracePauseMenuWidget> PauseMenuWidget;
+
+	FTimerHandle RespawnTimerHandle;
 
 	bool bIsMenuOpen = false;
 };
