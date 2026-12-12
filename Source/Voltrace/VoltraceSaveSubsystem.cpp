@@ -53,6 +53,10 @@ bool UVoltraceSaveSubsystem::SaveCheckpoint(APlayerController* PlayerController)
 	}
 
 	const bool bSaved = UGameplayStatics::SaveGameToSlot(SaveData, SaveSlotName, SaveUserIndex);
+	if (bSaved)
+	{
+		bRunHasCheckpoint = true;
+	}
 
 	UE_LOG(LogTemp, Display, TEXT("[Save] Saved=%d Level=%s Switches=%d Doors=%d Location=%s"),
 		bSaved ? 1 : 0, *SaveData->LevelName, SaveData->ActiveSwitches.Num(), SaveData->OpenDoors.Num(),

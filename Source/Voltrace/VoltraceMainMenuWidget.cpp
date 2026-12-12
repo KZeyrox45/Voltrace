@@ -74,7 +74,7 @@ void UVoltraceMainMenuWidget::OnPlayClicked()
 	// New Game: Nothing is restored. Existing save files remain until they are overwritten by a new checkpoint
 	if (UVoltraceSaveSubsystem* SaveSubsystem = GetSaveSubsystem(this))
 	{
-		SaveSubsystem->ClearPendingLoad();
+		SaveSubsystem->StartNewRun();
 	}
 
 	ReturnToGameInput(GetOwningPlayer());
