@@ -8,6 +8,7 @@
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "HealthComponent.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
 #include "InputMappingContext.h"
@@ -29,6 +30,8 @@ AVoltraceCharacter::AVoltraceCharacter()
 	FirstPersonCamera->bUsePawnControlRotation = true;
 
 	PulseGun = CreateDefaultSubobject<UPulseGunComponent>(TEXT("PulseGun"));
+
+	Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
 }
 
 // Called when the game starts or when spawned
